@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>桃園鳳山寺玄澤堂｜中元法會線上報名</title>
+<style>
+:root{--red:#8b1e1e;--gold:#b58a2a;--bg:#fffaf0;--ink:#2b2118}
+*{box-sizing:border-box} body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px;margin:auto;padding:16px} .hero{background:linear-gradient(135deg,#7c1717,#a52a2a);color:#fff;padding:24px 18px;border-radius:18px;text-align:center;box-shadow:0 8px 24px #0002}
+.hero h1{font-size:26px;margin:0 0 8px} .hero p{margin:4px 0} .card{background:#fff;margin-top:16px;padding:18px;border-radius:16px;border:1px solid #ead9ad;box-shadow:0 4px 16px #0001}
+h2{font-size:20px;color:var(--red);border-bottom:2px solid #e8cf91;padding-bottom:8px}
+label{display:block;font-weight:700;margin:12px 0 6px} input,select,textarea{width:100%;padding:12px;border:1px solid #cdbf9d;border-radius:10px;font-size:16px;background:#fff}
+textarea{min-height:78px} .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px} .item{padding:12px 0;border-bottom:1px dashed #ddd}
+.item-row{display:grid;grid-template-columns:1fr 100px;gap:10px;align-items:center} .price{color:#9b1c1c;font-weight:700}
+.total{font-size:22px;font-weight:800;color:var(--red);text-align:right;margin-top:14px}
+.bank{line-height:1.9;background:#fff8df;padding:12px;border-radius:10px} button{width:100%;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:800;background:var(--red);color:#fff;margin-top:14px}
+button:disabled{opacity:.6} .note{font-size:14px;color:#6b5b4b} .status{margin-top:12px;padding:10px;border-radius:8px;display:none}
+.ok{display:block;background:#e8f7ec;color:#176b2d} .err{display:block;background:#fdeaea;color:#9b1c1c}
+@media(max-width:520px){.grid{grid-template-columns:1fr} .hero h1{font-size:22px}}
+</style>
+</head>
+<body><main class="wrap">
+<section class="hero"><h1>桃園鳳山寺玄澤堂</h1><p>中元報恩冥陽普利大法會</p><p>線上報名表</p></section>
+
+<form id="form">
+<section class="card"><h2>報名人資料</h2>
+<label>姓名 *</label><input name="name" required>
+<div class="grid"><div><label>電話 *</label><input name="phone" type="tel" required></div><div><label>LINE 名稱</label><input name="lineName"></div></div>
+<label>地址</label><input name="address">
+<label>香位供奉地址</label><input name="altarAddress">
+<label>地基主地址</label><input name="earthGodAddress">
+</section>
+
+<section class="card"><h2>超薦與功德項目</h2>
+<label>歷代祖先〔姓氏〕</label><input name="ancestors" placeholder="例：陳氏歷代祖先">
+<label>往生親友〔姓名〕</label><textarea name="deceased"></textarea>
+<label>其他超薦資料</label><textarea name="otherMemorial" placeholder="冤親債主、嬰靈、腫瘤依附靈、寵物香位等"></textarea>
+<div id="items"></div><div class="total">總計：NT$ <span id="total">0</span></div>
+</section>
+
+<section class="card"><h2>付款方式</h2>
+<select name="paymentMethod" required><option value="">請選擇</option><option>現金</option><option>銀行轉帳</option><option>其他</option></select>
+<div class="bank"><b>轉帳資料</b><br>銀行：中國信託<br>銀行代碼：822<br>戶名：玄澤堂<br>收款帳號：277535169401</div>
+<label>匯款後五碼</label><input name="transferLast5" inputmode="numeric" maxlength="5">
+<label>備註</label><textarea name="note"></textarea>
+<button id="submitBtn" type="submit">確認送出報名</button><div id="status" class="status"></div>
+<p class="note">送出前請確認姓名、電話與功德項目。若重複報名，請聯絡宮方協助。</p>
+</section></form></main>
+<script>
+const CONFIG={apiUrl:"https://script.google.com/macros/s/AKfycbwoX-Vv7TIwBrjBdk9OGU8cHOktkk_BCsz4UhxbRmY6gno3_BT1NaaYabAEBONYREc/exec"};
+const PRODUCTS=[
+ {key:"ancestorCount",name:"歷代祖先拔薦",price:1500},
+ {key:"otherCount",name:"其他超度拔薦",price:1200},
+ {key:"medicineCount",name:"特別藥懺功德",price:2500},
+ {key:"tableCount",name:"普桌功德桌",price:1600},
+ {key:"riceCount",name:"功德白米",price:300},
+ {key:"vegTableCount",name:"菜桌",price:5000},
+ {key:"incenseCount",name:"供香",price:500},
+ {key:"flowerCount",name:"供花",price:500},
+ {key:"lampCount",name:"供燈",price:500},
+ {key:"fruitCount",name:"供果",price:500},
+ {key:"foodCount",name:"供齋",price:500}
+];
+const items=document.querySelector("#items");
+PRODUCTS.forEach(p=>{items.insertAdjacentHTML("beforeend",`<div class="item"><div class="item-row"><div><b>${p.name}</b> <span class="price">NT$${p.price.toLocaleString()}</span></div><input type="number" min="0" value="0" name="${p.key}" aria-label="${p.name}數量"></div></div>`)});
+function calc(){let t=0;PRODUCTS.forEach(p=>t+=(Number(document.querySelector(`[name="${p.key}"]`).value)||0)*p.price);document.querySelector("#total").textContent=t.toLocaleString();return t}
+document.querySelectorAll('input[type="number"]').forEach(x=>x.addEventListener("input",calc));
+document.querySelector("#form").addEventListener("submit",async e=>{
+ e.preventDefault(); const btn=document.querySelector("#submitBtn"),st=document.querySelector("#status"); btn.disabled=true;btn.textContent="送出中…";st.className="status";
+ const fd=new FormData(e.target), data=Object.fromEntries(fd.entries()); data.total=calc(); data.items=PRODUCTS.map(p=>({name:p.name,price:p.price,qty:Number(data[p.key]||0)})).filter(x=>x.qty>0); data.action="createRegistration";
+ try{
+   const r=await fetch(CONFIG.apiUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
+   const out=await r.json(); if(out.ok===false) throw new Error(out.message||"送出失敗");
+   st.textContent="報名資料已成功送出。";st.className="status ok";e.target.reset();document.querySelectorAll('input[type="number"]').forEach(x=>x.value=0);calc();window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+ }catch(err){st.textContent="送出失敗："+err.message+"。請確認 Apps Script 已部署並允許存取。";st.className="status err"}
+ finally{btn.disabled=false;btn.textContent="確認送出報名"}
+});
+</script></body></html>

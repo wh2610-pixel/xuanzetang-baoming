@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玄澤堂｜報名管理後台</title><style>
+body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;margin:0;background:#f6f2e9;color:#222} .wrap{max-width:1100px;margin:auto;padding:16px}
+h1{color:#8b1e1e} .bar{display:flex;gap:8px;flex-wrap:wrap;background:#fff;padding:14px;border-radius:12px} input,button{padding:11px;border-radius:8px;border:1px solid #bbb;font-size:15px} input{flex:1;min-width:180px} button{background:#8b1e1e;color:#fff;border:0;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:14px;font-size:14px} th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap} th{background:#8b1e1e;color:#fff;position:sticky;top:0}
+.scroller{overflow:auto} .stats{margin:14px 0;font-weight:700} .msg{margin-top:10px}
+</style></head><body><main class="wrap"><h1>玄澤堂｜報名管理後台</h1>
+<div class="bar"><input id="token" type="password" placeholder="管理員密碼／Token"><input id="q" placeholder="搜尋姓名／電話"><button onclick="loadData()">載入資料</button><button onclick="exportCSV()">匯出 CSV</button></div>
+<div class="stats" id="stats">尚未載入</div><div class="msg" id="msg"></div>
+<div class="scroller"><table><thead><tr><th>時間</th><th>收據編號</th><th>姓名</th><th>電話</th><th>項目</th><th>總額</th><th>付款</th><th>經辦人</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</main><script>
+const CONFIG={apiUrl:"https://script.google.com/macros/s/AKfycbwoX-Vv7TIwBrjBdk9OGU8cHOktkk_BCsz4UhxbRmY6gno3_BT1NaaYabAEBONYREc/exec"}; let rows=[];
+async function loadData(){
+ const token=document.querySelector("#token").value,q=document.querySelector("#q").value;
+ const url=CONFIG.apiUrl+"?action=listRegistrations&token="+encodeURIComponent(token)+"&q="+encodeURIComponent(q);
+ const msg=document.querySelector("#msg");msg.textContent="載入中…";
+ try{const r=await fetch(url);const out=await r.json();if(out.ok===false)throw new Error(out.message||"無法載入");rows=out.data||out.rows||[];render();msg.textContent=""}
+ catch(e){msg.textContent="載入失敗："+e.message+"。後端需支援 listRegistrations 動作。"}
+}
+function render(){
+ const tb=document.querySelector("#tbody");tb.innerHTML="";
+ rows.forEach(x=>{const tr=document.createElement("tr");const items=Array.isArray(x.items)?x.items.map(i=>i.name+"×"+i.qty).join("、"):(x.items||"");
+ [x.timestamp||x.time||"",x.receiptNo||"",x.name||"",x.phone||"",items,x.total||0,x.paymentMethod||"",x.handler||""].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+ const sum=rows.reduce((a,x)=>a+Number(x.total||0),0);document.querySelector("#stats").textContent=`共 ${rows.length} 筆｜總金額 NT$ ${sum.toLocaleString()}`;
+}
+function exportCSV(){
+ if(!rows.length)return alert("請先載入資料");
+ const headers=["時間","收據編號","姓名","電話","項目","總額","付款方式","經辦人"];
+ const vals=rows.map(x=>[x.timestamp||x.time||"",x.receiptNo||"",x.name||"",x.phone||"",Array.isArray(x.items)?x.items.map(i=>i.name+"×"+i.qty).join("、"):(x.items||""),x.total||0,x.paymentMethod||"",x.handler||""]);
+ const esc=v=>'"'+String(v??"").replaceAll('"','""')+'"'; const csv="\ufeff"+[headers,...vals].map(r=>r.map(esc).join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="玄澤堂報名資料.csv";a.click();URL.revokeObjectURL(a.href);
+}
+</script></body></html>
